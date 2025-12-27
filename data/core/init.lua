@@ -11,7 +11,6 @@ local Doc
 
 local core = {}
 
-
 local function project_scan_thread()
   local function diff_files(a, b)
     if #a ~= #b then return true end
@@ -73,6 +72,18 @@ local function project_scan_thread()
   end
 end
 
+function core.help()
+  print("LITE(1)")
+  print("")
+
+  print("NAME")
+  print("\tlite - A lightweight text editor written in Lua")
+  print("")
+
+  print("SYNOPSIS")
+  print("\tlite [directory]")
+  print("\tlite [...file]")
+end
 
 function core.init()
   command = require "core.command"
@@ -84,7 +95,17 @@ function core.init()
 
   local project_dir = EXEDIR
   local files = {}
+  if #ARGS == 1 then
+    core.help()
+    os.exit(1)
+  end
+
   for i = 2, #ARGS do
+    if ARGS[i] == "--help" or ARGS[i] == "-h" or ARGS[i] == "/?" then
+      core.help()
+      os.exit()
+    end
+
     local info = system.get_file_info(ARGS[i]) or {}
     if info.type == "file" then
       table.insert(files, system.absolute_path(ARGS[i]))
